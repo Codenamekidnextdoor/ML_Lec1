@@ -1,0 +1,1139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>COMS3007 — Naïve Bayes & Probability Notes</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #1a1a2e;
+    --ink-muted: #4a4a6a;
+    --ink-light: #8888aa;
+    --bg: #fafaf7;
+    --bg-card: #ffffff;
+    --bg-code: #f0f0f8;
+    --accent: #5b4fcf;
+    --accent-light: #ede9ff;
+    --teal: #0f7e6b;
+    --teal-light: #e0f5f0;
+    --coral: #c94f30;
+    --coral-light: #fdeee8;
+    --amber: #b06a00;
+    --amber-light: #fff5e0;
+    --green: #2d6a1f;
+    --green-light: #eaf5e2;
+    --border: #e0e0ee;
+    --radius: 12px;
+    --shadow: 0 2px 12px rgba(91,79,207,0.07);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.75;
+    font-size: 16px;
+  }
+  /* HERO */
+  .hero {
+    background: var(--accent);
+    color: white;
+    padding: 3.5rem 2rem 2.5rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(45deg, rgba(255,255,255,0.03) 0px, rgba(255,255,255,0.03) 1px, transparent 1px, transparent 24px);
+  }
+  .hero-badge {
+    display: inline-block;
+    background: rgba(255,255,255,0.18);
+    border: 1px solid rgba(255,255,255,0.3);
+    border-radius: 100px;
+    padding: 4px 18px;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: .04em;
+    margin-bottom: 1.2rem;
+  }
+  .hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 5vw, 3.2rem);
+    font-weight: 700;
+    line-height: 1.2;
+    margin-bottom: .8rem;
+    position: relative;
+  }
+  .hero-sub {
+    font-size: 17px;
+    opacity: .85;
+    font-weight: 300;
+    position: relative;
+  }
+  /* MNEMO PILL */
+  .mnemonic {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--accent-light);
+    border: 1.5px solid var(--accent);
+    border-radius: 100px;
+    padding: 6px 18px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--accent);
+    margin: .5rem 0;
+  }
+  .mnemonic span { font-size: 18px; }
+  /* LAYOUT */
+  .container {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 0 1.5rem 4rem;
+  }
+  /* SECTION */
+  .section {
+    margin-top: 3.5rem;
+  }
+  .section-label {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--ink-light);
+    margin-bottom: .4rem;
+  }
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.9rem;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 1.4rem;
+    border-left: 4px solid var(--accent);
+    padding-left: 14px;
+  }
+  /* CARD */
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.5rem 1.8rem;
+    margin-bottom: 1.2rem;
+    box-shadow: var(--shadow);
+  }
+  .card h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.15rem;
+    color: var(--ink);
+    margin-bottom: .65rem;
+  }
+  .card p, .card li {
+    color: var(--ink-muted);
+    font-size: 15px;
+    margin-bottom: .4rem;
+  }
+  .card ul { padding-left: 1.2rem; }
+  /* ACCENT CARDS */
+  .card.teal { border-left: 4px solid var(--teal); }
+  .card.coral { border-left: 4px solid var(--coral); }
+  .card.amber { border-left: 4px solid var(--amber); }
+  .card.green { border-left: 4px solid var(--green); }
+  .card.purple { border-left: 4px solid var(--accent); }
+  /* FORMULA BOX */
+  .formula {
+    background: var(--bg-code);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: .9rem 1.2rem;
+    font-family: 'DM Mono', monospace;
+    font-size: 15px;
+    color: var(--accent);
+    margin: .8rem 0;
+    overflow-x: auto;
+  }
+  .formula .label {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    color: var(--ink-light);
+    margin-bottom: 4px;
+    font-weight: 500;
+  }
+  /* GRID */
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.2rem;
+  }
+  .grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3,1fr);
+    gap: 1rem;
+  }
+  @media(max-width:680px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+  /* MINI BADGE */
+  .badge {
+    display: inline-block;
+    border-radius: 100px;
+    padding: 3px 12px;
+    font-size: 12px;
+    font-weight: 500;
+  }
+  .badge.purple { background: var(--accent-light); color: var(--accent); }
+  .badge.teal   { background: var(--teal-light);   color: var(--teal); }
+  .badge.coral  { background: var(--coral-light);  color: var(--coral); }
+  .badge.amber  { background: var(--amber-light);  color: var(--amber); }
+  .badge.green  { background: var(--green-light);  color: var(--green); }
+  /* TABLE */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+    margin: .8rem 0;
+  }
+  th {
+    background: var(--accent);
+    color: white;
+    padding: 8px 12px;
+    text-align: left;
+    font-weight: 500;
+  }
+  td {
+    border: 1px solid var(--border);
+    padding: 7px 12px;
+    color: var(--ink-muted);
+  }
+  tr:nth-child(even) td { background: #f7f7fc; }
+  /* HIGHLIGHT BOX */
+  .highlight {
+    border-radius: var(--radius);
+    padding: 1.2rem 1.5rem;
+    margin: 1rem 0;
+  }
+  .highlight.purple { background: var(--accent-light); border: 1px solid rgba(91,79,207,.25); }
+  .highlight.teal   { background: var(--teal-light);   border: 1px solid rgba(15,126,107,.25); }
+  .highlight.coral  { background: var(--coral-light);  border: 1px solid rgba(201,79,48,.25); }
+  .highlight.amber  { background: var(--amber-light);  border: 1px solid rgba(176,106,0,.25); }
+  .highlight p { font-size: 15px; color: var(--ink); }
+  /* STEP LIST */
+  .steps { list-style: none; padding: 0; }
+  .steps li {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+    margin-bottom: 1rem;
+  }
+  .step-num {
+    min-width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 500;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .steps .content p { font-size: 15px; color: var(--ink-muted); }
+  .steps .content strong { color: var(--ink); }
+  /* DIVIDER */
+  .divider {
+    border: none;
+    border-top: 1.5px solid var(--border);
+    margin: 2.5rem 0;
+  }
+  /* EXAMPLE WALKTHROUGH */
+  .example-row {
+    display: flex;
+    gap: 1.5rem;
+    margin-bottom: 1rem;
+    flex-wrap: wrap;
+  }
+  .example-col {
+    flex: 1;
+    min-width: 200px;
+    background: var(--bg-code);
+    border-radius: var(--radius);
+    padding: 1rem 1.2rem;
+  }
+  .example-col h4 { font-size: 14px; color: var(--ink-light); margin-bottom: .5rem; font-weight: 500; }
+  .example-col .big { font-size: 1.6rem; font-weight: 500; color: var(--accent); font-family: 'DM Mono', monospace; }
+  /* WARNING */
+  .warning {
+    background: var(--coral-light);
+    border: 1px solid rgba(201,79,48,.3);
+    border-radius: var(--radius);
+    padding: 1rem 1.3rem;
+    margin: .8rem 0;
+    font-size: 15px;
+    color: var(--coral);
+  }
+  .warning strong { color: var(--coral); }
+  /* QUIZ TIP */
+  .tip {
+    background: var(--teal-light);
+    border-radius: var(--radius);
+    padding: 1rem 1.3rem;
+    margin: .8rem 0;
+    font-size: 15px;
+    color: var(--teal);
+    border: 1px solid rgba(15,126,107,.25);
+  }
+  .tip strong { color: var(--teal); }
+  /* TOC */
+  .toc {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.5rem 2rem;
+    margin-top: 2rem;
+    box-shadow: var(--shadow);
+  }
+  .toc h2 { font-size: 15px; font-weight: 500; color: var(--ink-light); margin-bottom: 1rem; letter-spacing:.06em; text-transform:uppercase; }
+  .toc ol { padding-left: 1.2rem; }
+  .toc li { margin-bottom: .35rem; }
+  .toc a { color: var(--accent); text-decoration: none; font-size: 15px; }
+  .toc a:hover { text-decoration: underline; }
+  /* NAV DOT */
+  .nav-dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+    margin-right: 6px;
+    vertical-align: middle;
+  }
+  /* DIAGRAM SVG */
+  .diagram-wrap {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.5rem;
+    margin: 1.2rem 0;
+    text-align: center;
+    overflow-x: auto;
+  }
+  .diagram-caption {
+    font-size: 13px;
+    color: var(--ink-light);
+    margin-top: .6rem;
+    font-style: italic;
+  }
+  /* CODE */
+  code {
+    font-family: 'DM Mono', monospace;
+    font-size: .88em;
+    background: var(--bg-code);
+    padding: 2px 6px;
+    border-radius: 4px;
+    color: var(--accent);
+  }
+  /* ABBREV TABLE */
+  .abbrev-table td:first-child {
+    font-family: 'DM Mono', monospace;
+    font-weight: 500;
+    color: var(--accent);
+    font-size: 16px;
+  }
+  /* SECTION ANCHOR */
+  h2[id], h3[id] { scroll-margin-top: 1.5rem; }
+  /* FOOTER */
+  footer {
+    text-align: center;
+    padding: 2rem;
+    font-size: 13px;
+    color: var(--ink-light);
+    border-top: 1px solid var(--border);
+    margin-top: 3rem;
+  }
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-badge">COMS3007 A — Machine Learning</div>
+  <h1>Naïve Bayes &amp; Probability Theory</h1>
+  <p class="hero-sub">Lectures 1.1 &amp; 1.2 · Simon Rosen · Complete Study Notes</p>
+</div>
+
+<div class="container">
+
+  <!-- TOC -->
+  <div class="toc">
+    <h2>📚 Contents</h2>
+    <ol>
+      <li><a href="#why">Why Probability?</a></li>
+      <li><a href="#rvs">Random Variables</a></li>
+      <li><a href="#joint">Joint, Marginal &amp; Conditional Distributions</a></li>
+      <li><a href="#bayes">Bayes' Rule</a></li>
+      <li><a href="#likelihood">Likelihood &amp; MLE</a></li>
+      <li><a href="#naive">Naïve Bayes Classifier</a></li>
+      <li><a href="#examples">Worked Examples (Discrete &amp; Continuous)</a></li>
+      <li><a href="#problems">Problems: Smoothing, Underflow, Dimensionality</a></li>
+      <li><a href="#gaussian">Gaussian Distribution</a></li>
+      <li><a href="#pgm">Probabilistic Graphical Models</a></li>
+      <li><a href="#testing">Testing &amp; Confusion Matrix</a></li>
+      <li><a href="#mnemonics">All Mnemonics &amp; Memory Tricks</a></li>
+    </ol>
+  </div>
+
+  <!-- ============================================================ -->
+  <div class="section" id="why">
+    <p class="section-label">Section 1</p>
+    <h2 class="section-title">Why Probability?</h2>
+
+    <div class="card purple">
+      <h3>The Core Motivation</h3>
+      <p>We cannot always be certain. Machine learning predictions exist in a world with <strong>stochasticity</strong> (randomness). Probability lets us quantify uncertainty.</p>
+      <ul>
+        <li><strong>Features</strong> — How likely are our observed features?</li>
+        <li><strong>Outcomes</strong> — How confident is our decision?</li>
+        <li><strong>Predictions</strong> — What is the probability of each class?</li>
+      </ul>
+    </div>
+
+    <div class="mnemonic">
+      <span>🧠</span>
+      Mnemonic: <strong>FOP</strong> = Features, Outcomes, Predictions — three reasons we need probability
+    </div>
+
+    <div class="highlight teal">
+      <p><strong>Key insight:</strong> Rather than predicting a hard label, Naïve Bayes predicts a probability distribution over all classes. The class with highest probability wins.</p>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- ============================================================ -->
+  <div class="section" id="rvs">
+    <p class="section-label">Section 2</p>
+    <h2 class="section-title">Random Variables</h2>
+
+    <div class="card">
+      <h3>Definition</h3>
+      <p>A <strong>random variable (RV)</strong> takes values from a set that is both:</p>
+      <ul>
+        <li><strong>Mutually exclusive</strong> — only one value at a time</li>
+        <li><strong>Collectively exhaustive</strong> — all possibilities covered</li>
+      </ul>
+    </div>
+
+    <div class="mnemonic">
+      <span>🎯</span>
+      Mnemonic: <strong>ME-CE</strong> = Mutually Exclusive, Collectively Exhaustive
+    </div>
+
+    <div class="grid-2">
+      <div class="card teal">
+        <h3>Discrete RV</h3>
+        <p>Countable states. E.g. outcome of game: {win, lose, draw}</p>
+        <div class="formula">
+          <div class="label">Probabilities sum to 1</div>
+          Σₓ p(x) = 1
+        </div>
+        <p>Uses probability mass function (PMF)</p>
+      </div>
+      <div class="card coral">
+        <h3>Continuous RV</h3>
+        <p>Infinite states. E.g. salary: [0, 1,000,000]</p>
+        <div class="formula">
+          <div class="label">Integral equals 1</div>
+          ∫ p(x) dx = 1
+        </div>
+        <p>Uses probability <strong>density</strong> function (PDF)</p>
+      </div>
+    </div>
+
+    <div class="card amber">
+      <h3>Notation Convention</h3>
+      <ul>
+        <li><strong>Capital letter</strong> = random variable: <code>X</code></li>
+        <li><strong>Lowercase letter</strong> = specific value: <code>x</code></li>
+        <li><code>p(X = x)</code> = probability that RV X takes value x</li>
+        <li>Shortened to just <code>p(x)</code></li>
+      </ul>
+    </div>
+
+    <div class="tip"><strong>Exam tip:</strong> Remember that normalisation (dividing by the total) is how we ensure probabilities always sum to 1.</div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- ============================================================ -->
+  <div class="section" id="joint">
+    <p class="section-label">Section 3</p>
+    <h2 class="section-title">Joint, Marginal &amp; Conditional Distributions</h2>
+
+    <div class="card purple">
+      <h3>Joint Distribution p(X, Y)</h3>
+      <p>Probability over multiple variables simultaneously.</p>
+      <p>Example — email classification (X = contains "millions", Y = ham/spam):</p>
+      <table>
+        <tr><th></th><th>Y = ham</th><th>Y = spam</th></tr>
+        <tr><td>X = yes</td><td>0.01</td><td>0.25</td></tr>
+        <tr><td>X = no</td><td>0.49</td><td>0.25</td></tr>
+      </table>
+      <p style="margin-top:.6rem; font-size:13px; color:var(--ink-light)">All four cells sum to 1.0 ✓</p>
+    </div>
+
+    <div class="grid-2">
+      <div class="card teal">
+        <h3>Marginal Probability (Sum Rule)</h3>
+        <div class="formula">p(X) = Σᵧ p(X, Y)</div>
+        <p>"Sum out" the other variable. E.g.:</p>
+        <p>P(X=no) = 0.49 + 0.25 = <strong>0.74</strong></p>
+        <p>P(Y=ham) = 0.01 + 0.49 = <strong>0.50</strong></p>
+        <div class="mnemonic" style="font-size:13px; padding:4px 12px; margin-top:.6rem">
+          <span>📐</span> <strong>Sum Rule:</strong> Sum over Y to get X
+        </div>
+      </div>
+      <div class="card coral">
+        <h3>Conditional Probability (Product Rule)</h3>
+        <div class="formula">p(x|y) = p(x,y) / p(y)</div>
+        <p>"Given we know Y=y, what is X?"</p>
+        <p>E.g. P(X=yes | Y=ham) = 0.01 / 0.50 = <strong>0.02</strong></p>
+        <p style="margin-top:.5rem">Rearranged → <strong>Product Rule:</strong></p>
+        <div class="formula">p(X,Y) = p(X) · p(Y|X) = p(Y) · p(X|Y)</div>
+      </div>
+    </div>
+
+    <div class="highlight purple">
+      <p>💡 <strong>Key property:</strong> For any fixed y, the conditional probabilities over x sum to 1:<br>Σₓ p(X=x | Y=y) = 1, for all y</p>
+    </div>
+
+    <!-- DIAGRAM: distributions relationship -->
+    <div class="diagram-wrap">
+      <svg viewBox="0 0 560 180" width="560" height="180" xmlns="http://www.w3.org/2000/svg" font-family="DM Sans, sans-serif">
+        <!-- Joint box -->
+        <rect x="200" y="20" width="160" height="50" rx="8" fill="#ede9ff" stroke="#5b4fcf" stroke-width="1.5"/>
+        <text x="280" y="41" text-anchor="middle" font-size="13" fill="#3c3489" font-weight="500">Joint p(X, Y)</text>
+        <text x="280" y="58" text-anchor="middle" font-size="11" fill="#534ab7">All combinations</text>
+        <!-- Marginal X -->
+        <rect x="40" y="110" width="140" height="50" rx="8" fill="#e0f5f0" stroke="#0f7e6b" stroke-width="1.5"/>
+        <text x="110" y="131" text-anchor="middle" font-size="13" fill="#085041" font-weight="500">Marginal p(X)</text>
+        <text x="110" y="148" text-anchor="middle" font-size="11" fill="#0f6e56">Sum Rule: Σᵧ p(X,Y)</text>
+        <!-- Conditional -->
+        <rect x="210" y="110" width="160" height="50" rx="8" fill="#fdeee8" stroke="#c94f30" stroke-width="1.5"/>
+        <text x="290" y="131" text-anchor="middle" font-size="13" fill="#4a1b0c" font-weight="500">Conditional p(X|Y)</text>
+        <text x="290" y="148" text-anchor="middle" font-size="11" fill="#993c1d">p(X,Y) / p(Y)</text>
+        <!-- Marginal Y -->
+        <rect x="390" y="110" width="140" height="50" rx="8" fill="#fff5e0" stroke="#b06a00" stroke-width="1.5"/>
+        <text x="460" y="131" text-anchor="middle" font-size="13" fill="#412402" font-weight="500">Marginal p(Y)</text>
+        <text x="460" y="148" text-anchor="middle" font-size="11" fill="#854f0b">Sum Rule: Σₓ p(X,Y)</text>
+        <!-- Arrows -->
+        <line x1="240" y1="70" x2="130" y2="110" stroke="#8888aa" stroke-width="1.5" marker-end="url(#arr)"/>
+        <line x1="270" y1="70" x2="280" y2="110" stroke="#8888aa" stroke-width="1.5" marker-end="url(#arr)"/>
+        <line x1="320" y1="70" x2="430" y2="110" stroke="#8888aa" stroke-width="1.5" marker-end="url(#arr)"/>
+        <defs>
+          <marker id="arr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+            <path d="M0,0 L0,6 L8,3 z" fill="#8888aa"/>
+          </marker>
+        </defs>
+      </svg>
+      <p class="diagram-caption">From joint distribution, we can derive all other distribution types using sum and product rules.</p>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- ============================================================ -->
+  <div class="section" id="bayes">
+    <p class="section-label">Section 4</p>
+    <h2 class="section-title">Bayes' Rule</h2>
+
+    <div class="highlight purple">
+      <p style="font-size:1.1rem; text-align:center; font-family:'DM Mono',monospace; color:var(--accent)">
+        p(Y|X) = p(X|Y) · p(Y) / p(X)
+      </p>
+    </div>
+
+    <div class="card purple">
+      <h3>The Four Terms — Remember: "LLPP"</h3>
+      <div class="grid-2" style="margin-top:.8rem">
+        <div>
+          <p><span class="badge purple">Posterior p(Y|X)</span></p>
+          <p style="margin-top:.4rem; font-size:14px">What we <em>want to know</em>: probability of class Y <strong>after</strong> seeing data X</p>
+        </div>
+        <div>
+          <p><span class="badge teal">Likelihood p(X|Y)</span></p>
+          <p style="margin-top:.4rem; font-size:14px">How likely is data X if we assume class Y is true?</p>
+        </div>
+        <div>
+          <p><span class="badge coral">Prior p(Y)</span></p>
+          <p style="margin-top:.4rem; font-size:14px">Our <em>belief before</em> seeing data. How common is class Y?</p>
+        </div>
+        <div>
+          <p><span class="badge amber">Evidence p(X)</span></p>
+          <p style="margin-top:.4rem; font-size:14px">Normalisation constant. Ensures posterior sums to 1.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="mnemonic">
+      <span>🔑</span>
+      <strong>LLPP</strong> = Likelihood × Prior / (Prior-evidence Product) — or think: "Like Pretty People Posing"
+    </div>
+
+    <div class="card teal">
+      <h3>Intuition — Belief Updating</h3>
+      <p>Think of Bayes' Rule as <em>updating your beliefs</em>:</p>
+      <ol style="padding-left:1.2rem; margin-top:.5rem">
+        <li style="margin-bottom:.3rem">I started thinking the probability of Y was <code>p(Y)</code> (my prior)</li>
+        <li style="margin-bottom:.3rem">Then I observed evidence X</li>
+        <li>Now I update to <code>p(Y|X)</code> (my posterior)</li>
+      </ol>
+    </div>
+
+    <div class="formula">
+      <div class="label">Denominator via sum + product rules:</div>
+      p(X) = Σᵧ p(X|Y) · p(Y)
+    </div>
+
+    <div class="highlight amber">
+      <p>🏆 <strong>The most powerful rule in probabilistic ML.</strong> It lets us compute posterior class probabilities from the likelihood and prior — which are much easier to estimate from data.</p>
+    </div>
+
+    <div class="tip"><strong>Exam tip:</strong> When comparing classes, p(X) is the same denominator for all. If you only need to find the MAP (most likely class), you can <em>skip computing p(X)</em> and just compare: p(X|Y) · p(Y) for each Y.</div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- ============================================================ -->
+  <div class="section" id="likelihood">
+    <p class="section-label">Section 5</p>
+    <h2 class="section-title">Likelihood &amp; Maximum Likelihood Estimation</h2>
+
+    <div class="card">
+      <h3>Likelihood of a Model</h3>
+      <p>Given data D = {x₁, x₂, …, xₙ} and model M, the <strong>likelihood</strong> is:</p>
+      <div class="formula">p(D|M) = Π_{i=1}^{N} p(xᵢ | M)</div>
+      <p>The product of the probability of generating each data point independently (iid assumption).</p>
+    </div>
+
+    <div class="grid-2">
+      <div class="card teal">
+        <h3>Maximum Likelihood Estimate (MLE)</h3>
+        <p>Choose the model M that <strong>maximises</strong> the likelihood:</p>
+        <div class="formula">M* = argmax_M p(D|M)</div>
+        <p>This is an <strong>optimisation problem</strong>.</p>
+      </div>
+      <div class="card amber">
+        <h3>Log Trick</h3>
+        <p>Products of tiny numbers → <strong>underflow</strong>. Use logs!</p>
+        <div class="formula">log p(D|M) = Σᵢ log p(xᵢ|M)</div>
+        <p>Products become sums. Same maximum (log is monotone).</p>
+        <div class="mnemonic" style="font-size:13px; padding:4px 12px; margin-top:.5rem">
+          <span>📊</span> × → + when taking log
+        </div>
+      </div>
+    </div>
+
+    <div class="card coral">
+      <h3>iid Assumption</h3>
+      <p>We assume each data point is:</p>
+      <ul>
+        <li><strong>i</strong>ndependently generated</li>
+        <li><strong>i</strong>dentically <strong>d</strong>istributed (same underlying distribution)</li>
+      </ul>
+      <p>This allows us to write the joint probability as a <em>product</em> of individual probabilities.</p>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- ============================================================ -->
+  <div class="section" id="naive">
+    <p class="section-label">Section 6</p>
+    <h2 class="section-title">Naïve Bayes Classifier</h2>
+
+    <div class="card">
+      <h3>The Problem with Full Bayesian Classification</h3>
+      <p>We want <code>p(y|x)</code> where <code>x = (x₁, x₂, …, xₙ)</code>. Using Bayes' rule:</p>
+      <div class="formula">p(y|x) = p(x|y) · p(y) / p(x)</div>
+      <p>The problem: <code>p(x|y) = p(x₁, x₂, …, xₙ | y)</code> requires an <strong>n-dimensional table</strong> — exponential in features. This is the <strong>curse of dimensionality</strong>.</p>
+    </div>
+
+    <div class="mnemonic">
+      <span>😱</span>
+      <strong>Curse of Dimensionality:</strong> n=100 binary features → 2¹⁰⁰ cells to fill!
+    </div>
+
+    <div class="card purple">
+      <h3>The Naïve Assumption: Conditional Independence</h3>
+      <p>Assume all features are <strong>conditionally independent given the class</strong>:</p>
+      <div class="formula">p(x|c) = Π_{i=1}^{n} p(xᵢ | c)</div>
+      <p>Instead of one n-dimensional table → n separate 1-dimensional tables! 🎉</p>
+    </div>
+
+    <!-- DIAGRAM: NB graphical model -->
+    <div class="diagram-wrap">
+      <svg viewBox="0 0 500 200" width="500" height="200" xmlns="http://www.w3.org/2000/svg" font-family="DM Sans, sans-serif">
+        <!-- Class node Y -->
+        <ellipse cx="250" cy="50" rx="45" ry="28" fill="#ede9ff" stroke="#5b4fcf" stroke-width="2"/>
+        <text x="250" y="47" text-anchor="middle" font-size="15" fill="#3c3489" font-weight="500">Y</text>
+        <text x="250" y="63" text-anchor="middle" font-size="11" fill="#534ab7">(class)</text>
+        <!-- Feature nodes -->
+        <ellipse cx="60" cy="150" rx="38" ry="26" fill="#e0f5f0" stroke="#0f7e6b" stroke-width="1.5"/>
+        <text x="60" y="147" text-anchor="middle" font-size="14" fill="#085041" font-weight="500">X₁</text>
+        <text x="60" y="163" text-anchor="middle" font-size="10" fill="#0f6e56">feature</text>
+        <ellipse cx="160" cy="150" rx="38" ry="26" fill="#e0f5f0" stroke="#0f7e6b" stroke-width="1.5"/>
+        <text x="160" y="147" text-anchor="middle" font-size="14" fill="#085041" font-weight="500">X₂</text>
+        <text x="160" y="163" text-anchor="middle" font-size="10" fill="#0f6e56">feature</text>
+        <ellipse cx="260" cy="150" rx="38" ry="26" fill="#e0f5f0" stroke="#0f7e6b" stroke-width="1.5"/>
+        <text x="260" y="147" text-anchor="middle" font-size="14" fill="#085041" font-weight="500">X₃</text>
+        <text x="260" y="163" text-anchor="middle" font-size="10" fill="#0f6e56">feature</text>
+        <text x="340" y="155" text-anchor="middle" font-size="20" fill="#8888aa">…</text>
+        <ellipse cx="420" cy="150" rx="38" ry="26" fill="#e0f5f0" stroke="#0f7e6b" stroke-width="1.5"/>
+        <text x="420" y="147" text-anchor="middle" font-size="14" fill="#085041" font-weight="500">Xₙ</text>
+        <text x="420" y="163" text-anchor="middle" font-size="10" fill="#0f6e56">feature</text>
+        <!-- Arrows Y → Xᵢ -->
+        <line x1="220" y1="72" x2="88" y2="126" stroke="#5b4fcf" stroke-width="1.5" marker-end="url(#arr2)"/>
+        <line x1="234" y1="74" x2="170" y2="124" stroke="#5b4fcf" stroke-width="1.5" marker-end="url(#arr2)"/>
+        <line x1="250" y1="78" x2="256" y2="124" stroke="#5b4fcf" stroke-width="1.5" marker-end="url(#arr2)"/>
+        <line x1="268" y1="73" x2="398" y2="126" stroke="#5b4fcf" stroke-width="1.5" marker-end="url(#arr2)"/>
+        <defs>
+          <marker id="arr2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+            <path d="M0,0 L0,6 L8,3 z" fill="#5b4fcf"/>
+          </marker>
+        </defs>
+        <!-- Note -->
+        <text x="250" y="195" text-anchor="middle" font-size="11" fill="#8888aa">Features X₁…Xₙ are conditionally independent given class Y</text>
+      </svg>
+      <p class="diagram-caption">Naïve Bayes as a Probabilistic Graphical Model (PGM). Y generates each feature independently.</p>
+    </div>
+
+    <div class="card green">
+      <h3>Full Naïve Bayes Classifier</h3>
+      <div class="formula">
+        <div class="label">NB Formula</div>
+        P(c|x) = [Π_{i=1}^{n} P(xᵢ|c) · P(c)] / P(x)
+      </div>
+      <p>We need to learn from training data:</p>
+      <ul>
+        <li><code>P(c)</code> — class prior (easy: count frequency)</li>
+        <li><code>P(xᵢ|c)</code> — class-conditional for each feature (separate 1D table per feature)</li>
+      </ul>
+    </div>
+
+    <div class="card teal">
+      <h3>MAP Classification</h3>
+      <p>Find the class with highest posterior probability:</p>
+      <div class="formula">c* = argmax_c P(c|x) = argmax_c P(x|c) · P(c)</div>
+      <p>This is the <strong>Maximum A Posteriori (MAP)</strong> solution. We drop P(x) because it's the same for all classes.</p>
+    </div>
+
+    <div class="mnemonic">
+      <span>🗺️</span>
+      <strong>MAP</strong> = Maximum A Posteriori. <em>"MAP is where you are after seeing the evidence."</em>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- ============================================================ -->
+  <div class="section" id="examples">
+    <p class="section-label">Section 7</p>
+    <h2 class="section-title">Worked Examples</h2>
+
+    <div class="card purple">
+      <h3>Discrete Example: Spam Filter</h3>
+      <p><strong>Training data</strong> (6 emails, vocabulary: Buy, This, Online, Send, Us, Money, Today):</p>
+      <table>
+        <tr><th>Email</th><th>Content</th><th>Class</th></tr>
+        <tr><td>E1</td><td>Buy this online today</td><td><span class="badge teal">Ham</span></td></tr>
+        <tr><td>E2</td><td>Send us money today</td><td><span class="badge coral">Spam</span></td></tr>
+        <tr><td>E3</td><td>Send money today</td><td><span class="badge coral">Spam</span></td></tr>
+        <tr><td>E4</td><td>Buy online today</td><td><span class="badge coral">Spam</span></td></tr>
+        <tr><td>E5</td><td>Send us money</td><td><span class="badge teal">Ham</span></td></tr>
+        <tr><td>E6</td><td>Send this money</td><td><span class="badge coral">Spam</span></td></tr>
+      </table>
+    </div>
+
+    <div class="grid-2">
+      <div class="card teal">
+        <h3>Step 1: Priors</h3>
+        <div class="formula">P(spam) = 4/6 ≈ 0.667<br>P(ham)  = 2/6 ≈ 0.333</div>
+      </div>
+      <div class="card coral">
+        <h3>Step 2: Bag of Words Representation</h3>
+        <p>Each email = binary vector. <strong>1</strong> = word present, <strong>0</strong> = absent.</p>
+        <p>E7 = "Buy money online today" → <code>(1,0,1,0,0,1,1)</code></p>
+      </div>
+    </div>
+
+    <div class="card amber">
+      <h3>Step 3: Class Conditional Tables</h3>
+      <table>
+        <tr><th>Word</th><th>P(word=1 | Spam)</th><th>P(word=1 | Ham)</th></tr>
+        <tr><td>Buy</td><td>1/4</td><td>1/2</td></tr>
+        <tr><td>This</td><td>1/4</td><td>1/2</td></tr>
+        <tr><td>Online</td><td>1/4</td><td>1/2</td></tr>
+        <tr><td>Send</td><td>3/4</td><td>1/2</td></tr>
+        <tr><td>Us</td><td>1/4</td><td>1/2</td></tr>
+        <tr><td>Money</td><td>3/4</td><td>1/2</td></tr>
+        <tr><td>Today</td><td>3/4</td><td>1/2</td></tr>
+      </table>
+      <p style="margin-top:.6rem; font-size:13px">e.g. "Money" appears in 3 of 4 spam emails → P(Money=1|spam) = 3/4</p>
+    </div>
+
+    <div class="card green">
+      <h3>Step 4: Inference for E7 = (1,0,1,0,0,1,1)</h3>
+      <p>For words <em>present</em> (1): multiply <code>P(word=1|class)</code>. For words <em>absent</em> (0): multiply <code>1 - P(word=1|class)</code>.</p>
+      <div class="formula">
+        P(E7|spam) = (1/4)(1−1/4)(1/4)(1−3/4)(1−1/4)(3/4)(3/4) = 0.0049<br>
+        P(E7|ham)  = (1/2)(1−1/2)(1/2)(1−1/2)(1−1/2)(1/2)(1/2) = 0.0078
+      </div>
+      <div class="formula">
+        P(spam|E7) = (0.0049 × 4/6) / [(0.0049×4/6) + (0.0078×2/6)] = <strong>0.5586</strong><br>
+        P(ham|E7)  = 1 − 0.5586 = <strong>0.4414</strong>
+      </div>
+      <div class="highlight purple" style="margin-top:.8rem">
+        <p>→ Classify E7 as <strong>SPAM</strong> (55.86% probability)</p>
+      </div>
+    </div>
+
+    <div class="tip"><strong>Why multiply by (1−p) for absent words?</strong> The absence of a word is also evidence! Ignoring zeros means ignoring information. E.g. not using the word "terrible" in a review is evidence it might be positive.</div>
+
+    <hr class="divider">
+
+    <div class="card purple">
+      <h3>Continuous Example: Adults vs Children</h3>
+      <p>Classify people as adult (a) or child (c) using height and weight.</p>
+      <p><strong>Priors:</strong> 4 adults, 12 children → P(a) = 0.25, P(c) = 0.75</p>
+      <p><strong>Model:</strong> Each feature follows a Gaussian (under NB independence assumption).</p>
+    </div>
+
+    <div class="grid-2">
+      <div class="card teal">
+        <h3>Learning the Gaussian Parameters</h3>
+        <div class="formula">
+          μ_{h,a} = (1/4) Σ hᵢ  [adult heights]<br>
+          σ²_{h,a} = (1/4) Σ(hᵢ − μ)²
+        </div>
+        <p>Fit separate Gaussians for height and weight for each class.</p>
+      </div>
+      <div class="card coral">
+        <h3>Classification</h3>
+        <div class="formula">
+          p(x|c) = p(h|c) · p(w|c)<br><br>
+          P(c|x) = p(x|c)·P(c) / [p(x|c)·P(c) + p(x|a)·P(a)]
+        </div>
+        <p>Evaluate the Gaussian PDF at the new point's height and weight.</p>
+      </div>
+    </div>
+
+    <div class="card amber">
+      <h3>Conditional Independence Example: Alice &amp; Bob</h3>
+      <p>Alice (A) and Bob (B) are both late. These events are <strong>not</strong> independent:</p>
+      <div class="formula">P(A,B) ≠ P(A) · P(B)</div>
+      <p>BUT — if we know there was a train strike (T), they become conditionally independent:</p>
+      <div class="formula">P(A,B|T) = P(A|T) · P(B|T)</div>
+      <p>T <em>explains</em> all the dependence between A and B. In Naïve Bayes, the class label plays the role of T.</p>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- ============================================================ -->
+  <div class="section" id="problems">
+    <p class="section-label">Section 8</p>
+    <h2 class="section-title">Problems: Smoothing, Underflow &amp; Dimensionality</h2>
+
+    <div class="grid-2">
+      <div class="card coral">
+        <h3>⚠️ Zero-Frequency Problem</h3>
+        <p>If a word never appeared in training spam, then:</p>
+        <div class="formula">P(word|spam) = 0</div>
+        <div class="formula">→ P(email|spam) = 0</div>
+        <p>We're saying it's <em>impossible</em>, not just unseen! This is wrong.</p>
+      </div>
+      <div class="card green">
+        <h3>✅ Laplace (Add-k) Smoothing</h3>
+        <p>Add a small count k (usually k=1) to every count:</p>
+        <div class="formula">P(word|c) = (count(word,c) + k) / (count(c) + n·k)</div>
+        <p>where n = number of possible values of the word feature (e.g., 2 for binary).</p>
+        <p>Example: P(robot|spam) with k=1, n=2:</p>
+        <div class="formula">(0 + 1) / (4 + 2) = 1/6</div>
+      </div>
+    </div>
+
+    <div class="mnemonic">
+      <span>🧂</span>
+      <strong>Smoothing = Sprinkle imaginary data</strong> — add one imaginary example of each type to prevent zeros.
+    </div>
+
+    <div class="warning">
+      <strong>Why not just add to one class?</strong> Adding to nurse-hayfever but not other occupations introduces bias. Always add k to ALL possible values (all occupations), so you add k × (number of values) total to the denominator.
+    </div>
+
+    <div class="card amber">
+      <h3>⚠️ Numerical Underflow</h3>
+      <p>Multiplying many small probabilities together causes <strong>underflow</strong>:</p>
+      <div class="formula">0.1 × 0.2 × 0.05 × … ≈ 0.000000001 → rounded to 0</div>
+      <p><strong>Solution: Use log probabilities!</strong></p>
+      <div class="formula">
+        log(A × B / C) = log(A) + log(B) − log(C)<br>
+        log(0.000000001) = −9  ← manageable!
+      </div>
+      <p>Products → Sums. Division → Subtraction. Log preserves the argmax.</p>
+    </div>
+
+    <div class="card coral">
+      <h3>⚠️ "Being Too Naïve"</h3>
+      <p>The conditional independence assumption often <strong>doesn't hold</strong> in practice.</p>
+      <p>Example: if two features are correlated (height and weight), the joint distribution P(x₁,x₂|c) has structure that the marginals P(x₁|c) × P(x₂|c) miss.</p>
+      <div class="highlight coral" style="margin-top:.8rem">
+        <p>Adversarial attack: add many ham-like words to spam emails to fool the classifier!</p>
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- ============================================================ -->
+  <div class="section" id="gaussian">
+    <p class="section-label">Section 9</p>
+    <h2 class="section-title">The Gaussian Distribution</h2>
+
+    <div class="card purple">
+      <h3>1D Gaussian (Normal Distribution)</h3>
+      <div class="formula">p(x | μ, σ²) = (1/√(2πσ²)) · exp(−(x−μ)² / 2σ²)</div>
+      <ul>
+        <li><code>μ</code> = mean (centre of the bell)</li>
+        <li><code>σ²</code> = variance (width of the bell)</li>
+        <li>1/√(2πσ²) = normalisation factor</li>
+        <li>Probability decreases as x moves away from μ, at speed governed by σ</li>
+      </ul>
+    </div>
+
+    <div class="card teal">
+      <h3>MLE of Gaussian Parameters</h3>
+      <p>Given data {x₁, …, xₙ}, the MLE gives the familiar statistics:</p>
+      <div class="formula">
+        μ̂ = (1/n) Σᵢ xᵢ           [sample mean]<br>
+        σ̂² = (1/n) Σᵢ (xᵢ − μ̂)²  [sample variance]
+      </div>
+    </div>
+
+    <div class="card coral">
+      <h3>Multivariate Gaussian</h3>
+      <p>For d-dimensional data x:</p>
+      <div class="formula">p(x) = (1/((2π)^{d/2} |Σ|^{1/2})) · exp{−(1/2)(x−μ)ᵀ Σ⁻¹ (x−μ)}</div>
+      <ul>
+        <li><code>μ</code> = d-dimensional mean vector</li>
+        <li><code>Σ</code> = d×d covariance matrix (d(d+1)/2 parameters due to symmetry)</li>
+        <li>MLE: μ = mean of data, Σ = sample covariance</li>
+      </ul>
+    </div>
+
+    <div class="tip"><strong>Why d(d+1)/2 for Σ?</strong> Σ is symmetric (Σᵢⱼ = Σⱼᵢ), so you only need the upper triangle: d diagonal elements + d(d−1)/2 off-diagonal = d(d+1)/2 total.</div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- ============================================================ -->
+  <div class="section" id="pgm">
+    <p class="section-label">Section 10</p>
+    <h2 class="section-title">Probabilistic Graphical Models (PGMs)</h2>
+
+    <div class="card">
+      <h3>Beyond Naïve Bayes</h3>
+      <p>PGMs generalise NB by encoding <em>arbitrary</em> conditional independence structures as a directed graph.</p>
+      <ul>
+        <li><strong>Nodes</strong> = random variables</li>
+        <li><strong>Edges</strong> = direct probabilistic dependencies</li>
+        <li><strong>No edge</strong> = conditional independence</li>
+      </ul>
+    </div>
+
+    <div class="diagram-wrap">
+      <svg viewBox="0 0 500 250" width="500" height="250" xmlns="http://www.w3.org/2000/svg" font-family="DM Sans, sans-serif">
+        <!-- Difficulty -->
+        <ellipse cx="120" cy="50" rx="55" ry="30" fill="#ede9ff" stroke="#5b4fcf" stroke-width="1.5"/>
+        <text x="120" y="46" text-anchor="middle" font-size="13" fill="#3c3489" font-weight="500">Difficulty</text>
+        <text x="120" y="62" text-anchor="middle" font-size="10" fill="#534ab7">d⁰=0.6  d¹=0.4</text>
+        <!-- Intelligence -->
+        <ellipse cx="380" cy="50" rx="55" ry="30" fill="#ede9ff" stroke="#5b4fcf" stroke-width="1.5"/>
+        <text x="380" y="46" text-anchor="middle" font-size="13" fill="#3c3489" font-weight="500">Intelligence</text>
+        <text x="380" y="62" text-anchor="middle" font-size="10" fill="#534ab7">i⁰=0.7  i¹=0.3</text>
+        <!-- Grade -->
+        <ellipse cx="250" cy="140" rx="45" ry="28" fill="#e0f5f0" stroke="#0f7e6b" stroke-width="1.5"/>
+        <text x="250" y="136" text-anchor="middle" font-size="13" fill="#085041" font-weight="500">Grade</text>
+        <text x="250" y="152" text-anchor="middle" font-size="10" fill="#0f6e56">P(G|D,I) = CPT</text>
+        <!-- SAT -->
+        <ellipse cx="400" cy="150" rx="42" ry="26" fill="#faeeda" stroke="#b06a00" stroke-width="1.5"/>
+        <text x="400" y="146" text-anchor="middle" font-size="13" fill="#412402" font-weight="500">SAT</text>
+        <text x="400" y="162" text-anchor="middle" font-size="10" fill="#854f0b">P(S|I) = CPT</text>
+        <!-- Letter -->
+        <ellipse cx="180" cy="220" rx="42" ry="26" fill="#fdeee8" stroke="#c94f30" stroke-width="1.5"/>
+        <text x="180" y="216" text-anchor="middle" font-size="13" fill="#4a1b0c" font-weight="500">Letter</text>
+        <text x="180" y="232" text-anchor="middle" font-size="10" fill="#993c1d">P(L|G) = CPT</text>
+        <!-- Arrows -->
+        <defs>
+          <marker id="arr3" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+            <path d="M0,0 L0,6 L8,3 z" fill="#5b4fcf"/>
+          </marker>
+        </defs>
+        <line x1="150" y1="72" x2="218" y2="116" stroke="#5b4fcf" stroke-width="1.5" marker-end="url(#arr3)"/>
+        <line x1="355" y1="72" x2="285" y2="117" stroke="#5b4fcf" stroke-width="1.5" marker-end="url(#arr3)"/>
+        <line x1="370" y1="72" x2="390" y2="124" stroke="#5b4fcf" stroke-width="1.5" marker-end="url(#arr3)"/>
+        <line x1="228" y1="162" x2="200" y2="196" stroke="#5b4fcf" stroke-width="1.5" marker-end="url(#arr3)"/>
+      </svg>
+      <p class="diagram-caption">Example PGM (Bayesian Network). Each node stores a CPT. NB is a special case where Y is the root and all Xᵢ are leaves.</p>
+    </div>
+
+    <div class="highlight teal">
+      <p>💡 Naïve Bayes is just a PGM where the class Y is the root and all features X₁…Xₙ are conditionally independent children: P(X₁,…,Xₙ,Y) = P(Y) · Πᵢ P(Xᵢ|Y)</p>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- ============================================================ -->
+  <div class="section" id="testing">
+    <p class="section-label">Section 11</p>
+    <h2 class="section-title">Testing &amp; Evaluation</h2>
+
+    <div class="card coral">
+      <h3>Critical Rule: Always Evaluate on Test Data</h3>
+      <p>NEVER evaluate your model on the data used to train it. Use a separate <strong>held-out test set</strong>.</p>
+    </div>
+
+    <div class="card">
+      <h3>Confusion Matrix</h3>
+      <p>Rows = predicted class, Columns = actual class (or vice versa — check convention!):</p>
+      <table>
+        <tr><th>Predicted \ Actual</th><th>Cat</th><th>Dog</th><th>Rabbit</th></tr>
+        <tr><td><strong>Cat</strong></td><td style="background:#e0f5f0">5</td><td>2</td><td>0</td></tr>
+        <tr><td><strong>Dog</strong></td><td>3</td><td style="background:#e0f5f0">3</td><td>2</td></tr>
+        <tr><td><strong>Rabbit</strong></td><td>0</td><td>1</td><td style="background:#e0f5f0">11</td></tr>
+      </table>
+    </div>
+
+    <div class="card green">
+      <h3>Accuracy</h3>
+      <div class="formula">Accuracy = (sum of diagonal) / (total) = (5+3+11) / 27 = 19/27 ≈ 0.704</div>
+      <p>Diagonals = correct predictions. Off-diagonal = misclassifications.</p>
+      <p><strong>Goal:</strong> Maximise diagonal elements, minimise off-diagonal.</p>
+    </div>
+
+    <div class="tip"><strong>Exam tip:</strong> In an exam question, identify which cell represents which type of error (e.g., 3 cats misclassified as dogs = the cell at row Dog, col Cat = 3).</div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- ============================================================ -->
+  <div class="section" id="mnemonics">
+    <p class="section-label">Section 12</p>
+    <h2 class="section-title">All Mnemonics &amp; Memory Tricks</h2>
+
+    <div class="card purple">
+      <h3>Master Abbreviation Table</h3>
+      <table class="abbrev-table">
+        <tr><th>Abbrev</th><th>Stands For</th><th>What to Remember</th></tr>
+        <tr><td>FOP</td><td>Features, Outcomes, Predictions</td><td>3 reasons we need probability</td></tr>
+        <tr><td>ME-CE</td><td>Mutually Exclusive, Collectively Exhaustive</td><td>RV requirements</td></tr>
+        <tr><td>iid</td><td>Independently, Identically Distributed</td><td>Allows product likelihood</td></tr>
+        <tr><td>MLE</td><td>Maximum Likelihood Estimate</td><td>Find model that best explains data</td></tr>
+        <tr><td>MAP</td><td>Maximum A Posteriori</td><td>argmax over posterior; drops P(x)</td></tr>
+        <tr><td>NB</td><td>Naïve Bayes</td><td>Conditional independence assumption</td></tr>
+        <tr><td>CPT</td><td>Conditional Probability Table</td><td>Table of P(node|parents) in PGM</td></tr>
+        <tr><td>PGM</td><td>Probabilistic Graphical Model</td><td>Graph of dependencies</td></tr>
+        <tr><td>PDF</td><td>Probability Density Function</td><td>Continuous RVs; area = probability</td></tr>
+        <tr><td>PMF</td><td>Probability Mass Function</td><td>Discrete RVs; heights = probability</td></tr>
+      </table>
+    </div>
+
+    <div class="grid-2">
+      <div class="card teal">
+        <h3>🎵 Bayes Song</h3>
+        <p>"Posterior equals Likelihood times Prior, divided by Evidence" — say it rhythmically until it sticks!</p>
+        <div class="formula">P(Y|X) ∝ P(X|Y) · P(Y)</div>
+        <p>The ∝ (proportional to) means we can ignore P(X) when comparing classes.</p>
+      </div>
+      <div class="card coral">
+        <h3>🧂 Smoothing Trick</h3>
+        <p>"Add imaginary friends to every party" — add k fake occurrences of each feature value to prevent zero probabilities.</p>
+        <p>Denominator = actual_count + (n_values × k)</p>
+        <p>With k=1: Laplace smoothing. Think "1 fake friend per category".</p>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card amber">
+        <h3>📊 Log Trick Memory</h3>
+        <p>"Tiny numbers drowning? Throw them a log!"</p>
+        <ul>
+          <li>× → + (multiplication → addition)</li>
+          <li>÷ → − (division → subtraction)</li>
+          <li>Maximum stays maximum</li>
+          <li>Works because log is monotonically increasing</li>
+        </ul>
+      </div>
+      <div class="card green">
+        <h3>📉 Curse of Dimensionality</h3>
+        <p>"More dimensions = more empty space"</p>
+        <p>n binary features → 2ⁿ possible combinations. For n=100: 2¹⁰⁰ ≈ 10³⁰ cells. We'd never see enough training data to fill them!</p>
+        <p>NB fixes this by assuming independence → n separate 1D tables.</p>
+      </div>
+    </div>
+
+    <div class="card purple">
+      <h3>🔑 The Four Rules in Order</h3>
+      <ol style="padding-left:1.2rem">
+        <li style="margin-bottom:.5rem"><strong>Sum Rule:</strong> p(X) = Σᵧ p(X,Y) — "marginalise out" Y</li>
+        <li style="margin-bottom:.5rem"><strong>Product Rule:</strong> p(X,Y) = p(X) · p(Y|X) — "factorise" joint</li>
+        <li style="margin-bottom:.5rem"><strong>Bayes' Rule:</strong> p(Y|X) = p(X|Y)p(Y)/p(X) — "invert" conditional</li>
+        <li><strong>Conditional Independence:</strong> p(X,Y|Z) = p(X|Z)p(Y|Z) — "Z explains all dependence"</li>
+      </ol>
+      <div class="mnemonic" style="margin-top:.8rem">
+        <span>🎯</span>
+        <strong>SPBC</strong> = Sum, Product, Bayes, Conditional-independence (in order of derivation)
+      </div>
+    </div>
+  </div>
+
+  <!-- VERDICT CARD -->
+  <div class="section">
+    <div class="card" style="border: 2px solid var(--accent); background: linear-gradient(135deg, var(--accent-light), white)">
+      <h3 style="font-family:'Playfair Display',serif; font-size:1.4rem">Naïve Bayes Verdict</h3>
+      <div class="grid-2" style="margin-top:.8rem">
+        <div>
+          <p style="color:var(--coral); font-weight:500; margin-bottom:.4rem">Weaknesses</p>
+          <ul>
+            <li>Independence assumption usually doesn't hold</li>
+            <li>Can be fooled by adversarial inputs</li>
+            <li>Zero-frequency problem requires smoothing</li>
+            <li>Cannot capture feature correlations</li>
+          </ul>
+        </div>
+        <div>
+          <p style="color:var(--teal); font-weight:500; margin-bottom:.4rem">Strengths</p>
+          <ul>
+            <li>Easy to implement and understand</li>
+            <li>Extremely fast to train and predict</li>
+            <li>Works well on high-dimensional text data</li>
+            <li>Probabilistic output: gives uncertainty!</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<footer>
+  COMS3007 A — Machine Learning · Naïve Bayes &amp; Probability Notes · Based on lectures by Simon Rosen
+</footer>
+
+</body>
+</html>
